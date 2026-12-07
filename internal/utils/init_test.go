@@ -18,6 +18,7 @@ func TestUnitUtils(t *testing.T) {
 	suite("testGenerateBuildDockerfile", testGenerateBuildDockerfile)
 	suite("testGenerateRunDockerfile", testGenerateRunDockerfile)
 	suite("testGetBuildPackages", testGetBuildPackages)
+	suite("testGetSymlinks", testGetSymlinks)
 	suite("testGetOsCodenameFromStackId", testGetOsCodenameFromStackId)
 	suite.Run(t)
 }

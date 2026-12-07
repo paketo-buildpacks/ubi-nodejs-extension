@@ -87,7 +87,7 @@ func CreateConfigTomlFileContent(defaultNodeVersion string, nodejsStacks []Stack
 
 	for _, stack := range nodejsStacks {
 		var source string
-		if stackId == "io.buildpacks.stacks.ubi8" || stackId == "io.buildpacks.stacks.ubi9" {
+		if stackId == constants.UBI8StackID || stackId == constants.UBI9StackID {
 			source = fmt.Sprintf("paketobuildpacks/run-nodejs-%s-%s-base", stack.NodeVersion, osCodename)
 		} else {
 			osCodenameVersion := strings.Split(osCodename, "ubi")[1]
@@ -244,14 +244,18 @@ func fillPropsToTemplate(properties any, templateString string) (result string, 
 }
 
 func GetSymlinks(imageId string, nodeVersion int) string {
-	if imageId == "io.buildpacks.stacks.ubi8" && (nodeVersion == 24 || nodeVersion == 22) {
+	if imageId == constants.UBI8StackID && (nodeVersion == 26 || nodeVersion == 24 || nodeVersion == 22) {
 		return `ln -sf /opt/rh/gcc-toolset-13/root/usr/bin/gcc /usr/bin/gcc && \
     ln -sf /opt/rh/gcc-toolset-13/root/usr/bin/g++ /usr/bin/g++`
-	} else if imageId == "io.buildpacks.stacks.ubi10" && (nodeVersion == 24) {
+	} else if imageId == constants.UBI10StackID && (nodeVersion == 26) {
+		return `ln -s /usr/bin/node-26 /usr/bin/node && \
+ln -s /usr/bin/npm-26 /usr/bin/npm && \
+ln -s /usr/bin/npx-26 /usr/bin/npx`
+	} else if imageId == constants.UBI10StackID && (nodeVersion == 24) {
 		return `ln -s /usr/bin/node-24 /usr/bin/node && \
 ln -s /usr/bin/npm-24 /usr/bin/npm && \
 ln -s /usr/bin/npx-24 /usr/bin/npx`
-	} else if imageId == "io.buildpacks.stacks.ubi10" && (nodeVersion == 22) {
+	} else if imageId == constants.UBI10StackID && (nodeVersion == 22) {
 		return `rm /usr/bin/node && ln -s /usr/bin/node-22 /usr/bin/node && \
 rm /usr/bin/npm && ln -s /usr/bin/npm-22 /usr/bin/npm && \
 rm /usr/bin/npx && ln -s /usr/bin/npx-22 /usr/bin/npx`
@@ -262,30 +266,30 @@ rm /usr/bin/npx && ln -s /usr/bin/npx-22 /usr/bin/npx`
 func GetBuildPackages(imageId string, nodeVersion int) (string, error) {
 
 	switch imageId {
-	case "io.buildpacks.stacks.ubi8":
+	case constants.UBI8StackID:
 		switch nodeVersion {
 		case 16, 18, 20:
 			return "make gcc gcc-c++ libatomic_ops git openssl-devel nodejs npm nodejs-nodemon nss_wrapper which python3", nil
-		case 22:
-			return "make gcc-toolset-13-gcc gcc-toolset-13-gcc-c++ gcc-toolset-13-runtime libatomic_ops git openssl-devel python3.12 nodejs npm nodejs-nodemon nss_wrapper-libs which", nil
-		case 24:
+		case 22, 24, 26:
 			return "make gcc-toolset-13-gcc gcc-toolset-13-gcc-c++ gcc-toolset-13-runtime libatomic_ops git openssl-devel python3.12 nodejs npm nodejs-nodemon nss_wrapper-libs which", nil
 		default:
 			return "", fmt.Errorf("unsupported Node.js version %d for image %s", nodeVersion, imageId)
 		}
-	case "io.buildpacks.stacks.ubi9":
+	case constants.UBI9StackID:
 		switch nodeVersion {
-		case 18, 20, 22, 24:
+		case 18, 20, 22, 24, 26:
 			return "make gcc gcc-c++ git openssl-devel nodejs npm nodejs-nodemon nss_wrapper-libs python3", nil
 		default:
 			return "", fmt.Errorf("unsupported Node.js version %d for image %s", nodeVersion, imageId)
 		}
-	case "io.buildpacks.stacks.ubi10":
+	case constants.UBI10StackID:
 		switch nodeVersion {
 		case 22:
 			return "make gcc gcc-c++ git openssl-devel nodejs nodejs-nodemon nodejs-npm nss_wrapper-libs python3", nil
 		case 24:
 			return "make gcc gcc-c++ git openssl-devel nodejs24 nodejs-nodemon nodejs24-npm nss_wrapper-libs python3", nil
+		case 26:
+			return "make gcc gcc-c++ git openssl-devel nodejs26 nodejs-nodemon nodejs26-npm nss_wrapper-libs python3", nil
 		default:
 			return "", fmt.Errorf("unsupported Node.js version %d for image %s", nodeVersion, imageId)
 		}
@@ -312,9 +316,9 @@ func GetOsCodenameFromStackId(stackId string) (string, error) {
 
 func ShouldEnableNodejsModule(stackId string) bool {
 	switch stackId {
-	case "io.buildpacks.stacks.ubi8", "io.buildpacks.stacks.ubi9":
+	case constants.UBI8StackID, constants.UBI9StackID:
 		return true
-	case "io.buildpacks.stacks.ubi10":
+	case constants.UBI10StackID:
 		return false
 	default:
 		return true

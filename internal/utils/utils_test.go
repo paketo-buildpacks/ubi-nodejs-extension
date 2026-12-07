@@ -582,6 +582,24 @@ func testGetBuildPackages(t *testing.T, context spec.G, it spec.S) {
 					expectedPackages: "make gcc-toolset-13-gcc gcc-toolset-13-gcc-c++ gcc-toolset-13-runtime libatomic_ops git openssl-devel python3.12 nodejs npm nodejs-nodemon nss_wrapper-libs which",
 					description:      "UBI8 with Node.js 22 (uses GCC toolset 13)",
 				},
+				{
+					stackId:          "io.buildpacks.stacks.ubi8",
+					nodeVersion:      26,
+					expectedPackages: "make gcc-toolset-13-gcc gcc-toolset-13-gcc-c++ gcc-toolset-13-runtime libatomic_ops git openssl-devel python3.12 nodejs npm nodejs-nodemon nss_wrapper-libs which",
+					description:      "UBI8 with Node.js 26 (uses GCC toolset 13)",
+				},
+				{
+					stackId:          "io.buildpacks.stacks.ubi9",
+					nodeVersion:      26,
+					expectedPackages: "make gcc gcc-c++ git openssl-devel nodejs npm nodejs-nodemon nss_wrapper-libs python3",
+					description:      "UBI9 with Node.js 26",
+				},
+				{
+					stackId:          "io.buildpacks.stacks.ubi10",
+					nodeVersion:      26,
+					expectedPackages: "make gcc gcc-c++ git openssl-devel nodejs26 nodejs-nodemon nodejs26-npm nss_wrapper-libs python3",
+					description:      "UBI10 with Node.js 26",
+				},
 			}
 
 			for _, tt := range testCases {
@@ -658,6 +676,24 @@ func testGetBuildPackages(t *testing.T, context spec.G, it spec.S) {
 		})
 	})
 
+}
+
+func testGetSymlinks(t *testing.T, context spec.G, it spec.S) {
+
+	var (
+		Expect = NewWithT(t).Expect
+	)
+
+	context("When Node.js 26 is installed", func() {
+		it("returns the compiler and runtime links used by each UBI version", func() {
+			Expect(utils.GetSymlinks("io.buildpacks.stacks.ubi8", 26)).To(Equal(`ln -sf /opt/rh/gcc-toolset-13/root/usr/bin/gcc /usr/bin/gcc && \
+    ln -sf /opt/rh/gcc-toolset-13/root/usr/bin/g++ /usr/bin/g++`))
+			Expect(utils.GetSymlinks("io.buildpacks.stacks.ubi9", 26)).To(Equal(""))
+			Expect(utils.GetSymlinks("io.buildpacks.stacks.ubi10", 26)).To(Equal(`ln -s /usr/bin/node-26 /usr/bin/node && \
+ln -s /usr/bin/npm-26 /usr/bin/npm && \
+ln -s /usr/bin/npx-26 /usr/bin/npx`))
+		})
+	})
 }
 
 func testGetOsCodenameFromStackId(t *testing.T, context spec.G, it spec.S) {
