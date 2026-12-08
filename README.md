@@ -43,6 +43,7 @@ The [builder-ubi8-base](https://github.com/paketo-buildpacks/builder-ubi8-base) 
 
 * https://github.com/paketo-buildpacks/builder-ubi8-buildpackless-base
 * https://github.com/paketo-buildpacks/ubi-9-builder
+* https://github.com/paketo-buildpacks/ubi-10-builder
 
 which has no buildpacks or the extension participating during build and include only the ones you want as demonstrated on below example for a Node.js app.
 
